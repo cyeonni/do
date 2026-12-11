@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-meadow: #f3f7eb;
+    --surface-cream: #fffdf7;
+    --surface-wood: #f4ead7;
+    --border-wood: #dfd1b8;
+    --ink-espresso: #2b2118;
+    --ink-muted: #6d5c4d;
+    --grass-light: #89cf5d;
+    --grass-base: #69b642;
+    --grass-deep: #488e2b;
+    --soil-rim: #7a543e;
+    --soil-pit: #3b2418;
+    --accent-amber: #d97706;
+    --accent-green: #15803d;
+    --accent-red: #dc2626;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-meadow);
+    color: var(--ink-espresso);
+    font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Pretendard', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+}
+
+@keyframes molePopUp {
+  0% {
+    transform: translateY(88%) scale(0.92);
+    opacity: 0.4;
+  }
+  70% {
+    transform: translateY(-4%) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0%) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes moleWhackSquash {
+  0% {
+    transform: translateY(0%) scale(1, 1);
+    opacity: 1;
+  }
+  35% {
+    transform: translateY(14%) scale(1.16, 0.76);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(68%) scale(0.9, 0.72);
+    opacity: 0;
+  }
+}
+
+@keyframes floatScoreUp {
+  0% {
+    transform: translate(-50%, 6px) scale(0.85);
+    opacity: 0;
+  }
+  20% {
+    transform: translate(-50%, -6px) scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -32px) scale(0.96);
+    opacity: 0;
+  }
+}
+
+@keyframes burrowShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(5px);
+  }
+  70% {
+    transform: translateX(-3px);
+  }
+  85% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes starBurst {
+  0% {
+    transform: scale(0.4) rotate(0deg);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(1.15) rotate(18deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.3) rotate(28deg);
+    opacity: 0;
+  }
+}
+
+.animate-mole-pop {
+  animation: molePopUp 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-mole-whack {
+  animation: moleWhackSquash 230ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-float-score {
+  animation: floatScoreUp 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-burrow-shake {
+  animation: burrowShake 240ms ease-out;
+}
+
+.animate-star-burst {
+  animation: starBurst 260ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mole-pop,
+  .animate-mole-whack,
+  .animate-float-score,
+  .animate-burrow-shake,
+  .animate-star-burst {
+    animation-duration: 1ms !important;
+  }
+}

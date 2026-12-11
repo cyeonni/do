@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>풀밭 농장 두더지 잡기</title>
+    <meta
+      name="description"
+      content="닉네임만으로 즐기는 30초 두더지 잡기 아케이드 게임. 최고점수와 Top 3 랭킹이 브라우저에 저장됩니다."
+    />
+    <meta property="og:title" content="풀밭 농장 두더지 잡기" />
+    <meta
+      property="og:description"
+      content="닉네임만으로 즐기는 30초 두더지 잡기 아케이드 게임. 최고점수와 Top 3 랭킹이 브라우저에 저장됩니다."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      :root {
+        --bg-meadow: #f3f7ea;
+        --bg-meadow-soft: #e6efda;
+        --surface-cream: #fffdf7;
+        --surface-wood: #f7eedc;
+        --border-wood: #decbb0;
+        --wood-frame: #c89d66;
+        --wood-frame-dark: #9c7240;
+        --ink-espresso: #2b2118;
+        --ink-muted: #6c5b4b;
+        --grass-top: #7ecb51;
+        --grass-bottom: #58a634;
+        --grass-rim: #438a24;
+        --soil-mound: #7b5238;
+        --soil-mound-dark: #5c3a25;
+        --soil-pit: #321d12;
+        --accent-amber: #d97706;
+        --accent-amber-hover: #b45309;
+        --accent-green: #15803d;
+        --accent-red: #dc2626;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 18% 12%, #fafdf4 0%, transparent 42%),
+          linear-gradient(180deg, var(--bg-meadow) 0%, var(--bg-meadow-soft) 100%);
+        color: var(--ink-espresso);
+        font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        user-select: none;
+        line-height: 1.5;
+      }
+
+      .page-shell {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 24px 20px 36px;
+      }
+
+      .site-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 16px;
+        margin-bottom: 22px;
+        border-bottom: 1px solid var(--border-wood);
+      }
+
+      .brand-title {
+        margin: 0;
+        font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-espresso);
+        text-wrap: balance;
+      }
+
+      .header-rules {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.875rem;
+        color: var(--ink-muted);
+        white-space: nowrap;
+      }
+
+      .main-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+        gap: 24px;
+        align-items: start;
+      }
+
+      @media (max-width: 860px) {
+        .site-header {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 6px;
+        }
+        .header-rules {
+          white-space: normal;
+        }
+        .main-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .card {
+        background: var(--surface-cream);
+        border: 1px solid var(--border-wood);
+        border-radius: 18px;
+        box-shadow: 0 8px 22px rgba(68, 49, 24, 0.06);
+      }
+
+      /* HUD Strip */
+      .hud-bar {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        padding: 14px 16px;
+        margin-bottom: 18px;
+      }
+
+      .hud-cell {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 4px 8px;
+        border-right: 1px solid #eee4d2;
+      }
+
+      .hud-cell:last-child {
+        border-right: none;
+      }
+
+      .hud-label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--ink-muted);
+      }
+
+      .hud-value {
+        font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+        color: var(--ink-espresso);
+        line-height: 1.15;
+      }
+
+      .hud-value.is-urgent {
+        color: var(--accent-red);
+      }
+
+      .hud-value.is-best {
+        color: var(--accent-amber);
+      }
+
+      /* Meadow Farm Board */
+      .farm-frame {
+        position: relative;
+        padding: 18px;
+        border-radius: 24px;
+        background: linear-gradient(180deg, #d7b27d 0%, var(--wood-frame) 100%);
+        border: 2px solid var(--wood-frame-dark);
+        box-shadow: 0 12px 26px rgba(72, 48, 22, 0.14);
+      }
+
+      .meadow-field {
+        position: relative;
+        padding: 24px 20px 26px;
+        border-radius: 16px;
+        background:
+          radial-gradient(circle at 14% 18%, rgba(255, 255, 255, 0.22) 0%, transparent 28%),
+          radial-gradient(circle at 86% 78%, rgba(255, 255, 255, 0.16) 0%, transparent 32%),
+          linear-gradient(180deg, var(--grass-top) 0%, var(--grass-bottom) 100%);
+        border: 2px solid var(--grass-rim);
+        overflow: hidden;
+      }
+
+      .meadow-decor {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      .board-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px 16px;
+      }
+
+      @media (max-width: 520px) {
+        .farm-frame {
+          padding: 12px;
+        }
+        .meadow-field {
+          padding: 16px 12px 18px;
+        }
+        .board-grid {
+          gap: 12px 10px;
+        }
+      }
+
+      /* Individual Hole Button */
+      .hole-btn {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1 / 0.92;
+        min-height: 92px;
+        padding: 0;
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        outline: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+      }
+
+      .hole-btn:focus-visible .hole-pit {
+        box-shadow: 0 0 0 3px #fffdf7, 0 0 0 6px var(--accent-amber);
+      }
+
+      .hole-btn.is-disabled {
+        cursor: default;
+      }
+
+      .hole-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+      }
+
+      /* Clipping viewport so mole rises cleanly out of the burrow */
+      .mole-clip {
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        bottom: 22%;
+        height: 76%;
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      .mole-sprite {
+        width: 82%;
+        max-width: 112px;
+        height: auto;
+        transform: translateY(108%);
+        opacity: 0;
+        will-change: transform, opacity;
+      }
+
+      .mole-sprite.is-up {
+        animation: molePopUp 150ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .mole-sprite.is-whacked {
+        animation: moleWhackSquash 230ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      /* Back rim + dark pit */
+      .hole-pit {
+        position: relative;
+        width: 90%;
+        height: 34%;
+        border-radius: 50%;
+        background: radial-gradient(ellipse at 50% 62%, #1d0f08 0%, var(--soil-pit) 68%, #4e2f1d 100%);
+        border: 3px solid var(--soil-mound-dark);
+        box-shadow: inset 0 7px 12px rgba(0, 0, 0, 0.65);
+        z-index: 1;
+      }
+
+      /* Front soil lip overlapping bottom of mole */
+      .hole-lip {
+        position: absolute;
+        bottom: 0;
+        left: 4%;
+        right: 4%;
+        height: 20%;
+        border-radius: 0 0 999px 999px;
+        background: linear-gradient(180deg, var(--soil-mound) 0%, var(--soil-mound-dark) 100%);
+        border-bottom: 2px solid #432818;
+        z-index: 3;
+        pointer-events: none;
+      }
+
+      .hole-lip::before {
+        content: '';
+        position: absolute;
+        top: -5px;
+        left: 10%;
+        right: 10%;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--soil-mound);
+      }
+
+      /* Feedback FX */
+      .hole-stage.is-miss {
+        animation: burrowShake 240ms ease-out;
+      }
+
+      .hit-stars {
+        position: absolute;
+        top: 12%;
+        left: 50%;
+        width: 72px;
+        height: 44px;
+        transform: translateX(-50%);
+        pointer-events: none;
+        z-index: 4;
+        animation: starBurst 260ms ease-out forwards;
+      }
+
+      .float-score {
+        position: absolute;
+        top: 8%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 1.2rem;
+        font-weight: 900;
+        font-variant-numeric: tabular-nums;
+        pointer-events: none;
+        z-index: 5;
+        text-shadow: 0 2px 0 rgba(255, 255, 255, 0.92);
+        animation: floatScoreUp 520ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      .float-score.is-plus {
+        color: var(--accent-green);
+      }
+
+      .float-score.is-minus {
+        color: var(--accent-red);
+      }
+
+      /* Right Sidebar */
+      .side-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .panel-pad {
+        padding: 20px;
+      }
+
+      .panel-title {
+        margin: 0 0 12px;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--ink-espresso);
+      }
+
+      .field-label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: var(--ink-espresso);
+      }
+
+      .nickname-row {
+        display: flex;
+        gap: 10px;
+      }
+
+      .text-input {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        padding: 10px 14px;
+        border: 1.5px solid var(--border-wood);
+        border-radius: 12px;
+        background: #ffffff;
+        color: var(--ink-espresso);
+        font-size: 0.95rem;
+        font-weight: 600;
+        outline: none;
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+      }
+
+      .text-input:focus {
+        border-color: var(--accent-amber);
+        box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+      }
+
+      .text-input:disabled {
+        background: var(--surface-wood);
+        color: var(--ink-muted);
+        cursor: not-allowed;
+      }
+
+      .primary-btn {
+        min-height: 44px;
+        padding: 10px 18px;
+        border: none;
+        border-radius: 12px;
+        background: var(--accent-amber);
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 800;
+        white-space: nowrap;
+        flex-shrink: 0;
+        cursor: pointer;
+        transition: background-color 150ms ease, transform 100ms ease;
+      }
+
+      .primary-btn:hover:not(:disabled) {
+        background: var(--accent-amber-hover);
+      }
+
+      .primary-btn:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+
+      .primary-btn:disabled {
+        background: #d5c8b4;
+        color: #fffdf7;
+        cursor: not-allowed;
+      }
+
+      .primary-btn:focus-visible {
+        outline: 2px solid var(--ink-espresso);
+        outline-offset: 2px;
+      }
+
+      .error-msg {
+        margin: 8px 0 0;
+        min-height: 20px;
+        font-size: 0.84rem;
+        font-weight: 600;
+        color: var(--accent-red);
+      }
+
+      .guide-list {
+        margin: 14px 0 0;
+        padding: 12px 0 0;
+        border-top: 1px solid #eee4d2;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 0.85rem;
+        color: var(--ink-muted);
+      }
+
+      /* Result Banner inside panel */
+      .result-box {
+        margin-top: 14px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: var(--surface-wood);
+        border: 1px solid var(--border-wood);
+      }
+
+      .result-box[hidden] {
+        display: none;
+      }
+
+      .result-heading {
+        margin: 0 0 4px;
+        font-size: 0.95rem;
+        font-weight: 800;
+        color: var(--ink-espresso);
+      }
+
+      .result-detail {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--ink-muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .result-new-best {
+        margin: 6px 0 0;
+        font-size: 0.86rem;
+        font-weight: 800;
+        color: var(--accent-amber);
+      }
+
+      /* Top 3 Ranking */
+      .ranking-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .ranking-sub {
+        font-size: 0.8rem;
+        color: var(--ink-muted);
+      }
+
+      .ranking-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .ranking-item {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 10px;
+        padding: 12px 6px;
+        border-bottom: 1px solid #eee4d2;
+      }
+
+      .ranking-item:last-child {
+        border-bottom: none;
+      }
+
+      .rank-num {
+        font-size: 0.95rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-muted);
+      }
+
+      .rank-num.is-first {
+        color: var(--accent-amber);
+      }
+
+      .rank-name {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--ink-espresso);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .rank-score {
+        font-size: 1rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink-espresso);
+      }
+
+      .ranking-empty {
+        padding: 18px 8px;
+        text-align: center;
+        font-size: 0.9rem;
+        color: var(--ink-muted);
+      }
+
+      /* Animations */
+      @keyframes molePopUp {
+        0% {
+          transform: translateY(96%) scale(0.92);
+          opacity: 0.4;
+        }
+        70% {
+          transform: translateY(-4%) scale(1.03);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(0%) scale(1);
+          opacity: 1;
+        }
+      }
+
+      @keyframes moleWhackSquash {
+        0% {
+          transform: translateY(0%) scale(1, 1);
+          opacity: 1;
+        }
+        35% {
+          transform: translateY(14%) scale(1.16, 0.76);
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(72%) scale(0.9, 0.72);
+          opacity: 0;
+        }
+      }
+
+      @keyframes floatScoreUp {
+        0% {
+          transform: translate(-50%, 6px) scale(0.85);
+          opacity: 0;
+        }
+        20% {
+          transform: translate(-50%, -6px) scale(1.08);
+          opacity: 1;
+        }
+        100% {
+          transform: translate(-50%, -32px) scale(0.96);
+          opacity: 0;
+        }
+      }
+
+      @keyframes burrowShake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-5px); }
+        45% { transform: translateX(5px); }
+        70% { transform: translateX(-3px); }
+        85% { transform: translateX(3px); }
+      }
+
+      @keyframes starBurst {
+        0% {
+          transform: translateX(-50%) scale(0.4) rotate(0deg);
+          opacity: 1;
+        }
+        65% {
+          transform: translateX(-50%) scale(1.15) rotate(16deg);
+          opacity: 1;
+        }
+        100% {
+          transform: translateX(-50%) scale(1.3) rotate(28deg);
+          opacity: 0;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .mole-sprite.is-up,
+        .mole-sprite.is-whacked,
+        .hole-stage.is-miss,
+        .hit-stars,
+        .float-score {
+          animation-duration: 1ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="site-header">
+        <h1 class="brand-title">풀밭 농장 두더지 잡기</h1>
+        <div class="header-rules">
+          <span>30초 제한</span>
+          <span aria-hidden="true">·</span>
+          <span>0.8초마다 출몰</span>
+          <span aria-hidden="true">·</span>
+          <span>빈 구멍 -1점</span>
+        </div>
+      </header>
+
+      <div class="main-grid">
+        <!-- Left: HUD + 3x3 Meadow Board -->
+        <section aria-label="두더지 잡기 게임 보드">
+          <div class="card hud-bar">
+            <div class="hud-cell">
+              <span class="hud-label">남은 시간</span>
+              <span id="timeDisplay" class="hud-value">30초</span>
+            </div>
+            <div class="hud-cell">
+              <span class="hud-label">현재 점수</span>
+              <span id="scoreDisplay" class="hud-value">0</span>
+            </div>
+            <div class="hud-cell">
+              <span class="hud-label">최고점수</span>
+              <span id="highScoreDisplay" class="hud-value is-best">0</span>
+            </div>
+          </div>
+
+          <div class="farm-frame">
+            <div class="meadow-field">
+              <!-- Subtle meadow daisies & grass tufts -->
+              <svg class="meadow-decor" viewBox="0 0 600 460" preserveAspectRatio="none" aria-hidden="true">
+                <g fill="#f7fae8" opacity="0.75">
+                  <circle cx="44" cy="36" r="5" />
+                  <circle cx="52" cy="40" r="4" />
+                  <circle cx="556" cy="42" r="5" />
+                  <circle cx="548" cy="46" r="4" />
+                  <circle cx="40" cy="422" r="5" />
+                  <circle cx="558" cy="418" r="5" />
+                </g>
+                <g fill="#fbbf24" opacity="0.85">
+                  <circle cx="48" cy="38" r="2.2" />
+                  <circle cx="552" cy="44" r="2.2" />
+                  <circle cx="40" cy="422" r="2.2" />
+                  <circle cx="558" cy="418" r="2.2" />
+                </g>
+                <g stroke="#3e8121" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.45">
+                  <path d="M26 230 Q22 218 18 214 M26 230 Q30 218 35 215" />
+                  <path d="M574 210 Q570 198 566 194 M574 210 Q579 199 583 196" />
+                </g>
+              </svg>
+
+              <div id="boardGrid" class="board-grid" role="group" aria-label="9개 두더지 구멍"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right: Nickname Control + Round Summary + Top 3 Ranking -->
+        <aside class="side-stack">
+          <section class="card panel-pad" aria-label="게임 시작 설정">
+            <h2 class="panel-title">도전자 닉네임</h2>
+            <label for="nicknameInput" class="field-label">닉네임 입력</label>
+            <div class="nickname-row">
+              <input
+                id="nicknameInput"
+                class="text-input"
+                type="text"
+                maxlength="12"
+                placeholder="예: 농장지기"
+                autocomplete="off"
+              />
+              <button id="startBtn" class="primary-btn" type="button">게임 시작</button>
+            </div>
+            <p id="nicknameError" class="error-msg" role="alert"></p>
+
+            <div id="resultBox" class="result-box" hidden>
+              <p id="resultHeading" class="result-heading"></p>
+              <p id="resultDetail" class="result-detail"></p>
+              <p id="resultNewBest" class="result-new-best" hidden>최고점수를 새로 경신했습니다.</p>
+            </div>
+
+            <div class="guide-list">
+              <span>• 두더지를 클릭하면 +1점, 빈 구멍을 누르면 -1점(최소 0점)입니다.</span>
+              <span>• 기존 최고점수보다 높을 때만 최고점수가 바뀝니다.</span>
+            </div>
+          </section>
+
+          <section class="card panel-pad" aria-label="Top 3 랭킹">
+            <div class="ranking-header">
+              <h2 class="panel-title" style="margin: 0;">명예의 랭킹</h2>
+              <span class="ranking-sub">높은 점수 순 · 3등까지 저장</span>
+            </div>
+            <ol id="rankingList" class="ranking-list"></ol>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        'use strict';
+
+        var GAME_DURATION = 30;
+        var SPAWN_INTERVAL_MS = 800;
+        var HOLE_COUNT = 9;
+        var STORAGE_HIGH_SCORE_KEY = 'mole_farm_high_score_v1';
+        var STORAGE_RANKINGS_KEY = 'mole_farm_rankings_v1';
+        var STORAGE_LAST_NICKNAME_KEY = 'mole_farm_last_nickname_v1';
+
+        var state = {
+          status: 'IDLE', // 'IDLE' | 'PLAYING' | 'GAME_OVER'
+          score: 0,
+          timeLeft: GAME_DURATION,
+          highScore: 0,
+          rankings: [],
+          activeHole: null,
+          lastHole: null,
+          moleCaughtThisTurn: false,
+          countdownTimerId: null,
+          spawnTimerId: null,
+          holeFeedbackTimers: {}
+        };
+
+        var timeDisplay = document.getElementById('timeDisplay');
+        var scoreDisplay = document.getElementById('scoreDisplay');
+        var highScoreDisplay = document.getElementById('highScoreDisplay');
+        var boardGrid = document.getElementById('boardGrid');
+        var nicknameInput = document.getElementById('nicknameInput');
+        var startBtn = document.getElementById('startBtn');
+        var nicknameError = document.getElementById('nicknameError');
+        var resultBox = document.getElementById('resultBox');
+        var resultHeading = document.getElementById('resultHeading');
+        var resultDetail = document.getElementById('resultDetail');
+        var resultNewBest = document.getElementById('resultNewBest');
+        var rankingList = document.getElementById('rankingList');
+
+        var holeRefs = [];
+
+        function loadHighScore() {
+          try {
+            var raw = localStorage.getItem(STORAGE_HIGH_SCORE_KEY);
+            var parsed = Number(raw);
+            if (Number.isFinite(parsed) && parsed >= 0) {
+              return Math.floor(parsed);
+            }
+          } catch (e) {
+            // Ignore storage access errors
+          }
+          return 0;
+        }
+
+        function saveHighScore(value) {
+          try {
+            localStorage.setItem(STORAGE_HIGH_SCORE_KEY, String(value));
+          } catch (e) {
+            // Ignore storage write errors
+          }
+        }
+
+        function sortAndTrimRankings(entries) {
+          return entries
+            .slice()
+            .sort(function (a, b) {
+              if (b.score !== a.score) {
+                return b.score - a.score;
+              }
+              return b.achievedAt - a.achievedAt;
+            })
+            .slice(0, 3);
+        }
+
+        function loadRankings() {
+          try {
+            var raw = localStorage.getItem(STORAGE_RANKINGS_KEY);
+            if (!raw) return [];
+            var parsed = JSON.parse(raw);
+            if (!Array.isArray(parsed)) return [];
+            var valid = parsed.filter(function (item) {
+              return (
+                item &&
+                typeof item.nickname === 'string' &&
+                item.nickname.trim().length > 0 &&
+                typeof item.score === 'number' &&
+                Number.isFinite(item.score) &&
+                item.score >= 0
+              );
+            }).map(function (item) {
+              return {
+                id: typeof item.id === 'string' ? item.id : String(Math.random()),
+                nickname: item.nickname.trim().slice(0, 12),
+                score: Math.floor(item.score),
+                achievedAt: typeof item.achievedAt === 'number' ? item.achievedAt : 0
+              };
+            });
+            return sortAndTrimRankings(valid);
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function saveRankings(rankings) {
+          try {
+            localStorage.setItem(STORAGE_RANKINGS_KEY, JSON.stringify(rankings));
+          } catch (e) {
+            // Ignore storage write errors
+          }
+        }
+
+        function loadLastNickname() {
+          try {
+            return localStorage.getItem(STORAGE_LAST_NICKNAME_KEY) || '';
+          } catch (e) {
+            return '';
+          }
+        }
+
+        function saveLastNickname(name) {
+          try {
+            localStorage.setItem(STORAGE_LAST_NICKNAME_KEY, name);
+          } catch (e) {
+            // Ignore storage write errors
+          }
+        }
+
+        function createMoleSvg(isWhacked) {
+          var svgNS = 'http://www.w3.org/2000/svg';
+          var svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('viewBox', '0 0 120 112');
+          svg.setAttribute('class', 'mole-sprite');
+          svg.setAttribute('aria-hidden', 'true');
+
+          var bodyColor = isWhacked ? '#9a6847' : '#8b5a3c';
+          var bellyColor = '#f4dec3';
+
+          var markup =
+            '<ellipse cx="26" cy="36" rx="11" ry="12" fill="#73482d"/>' +
+            '<ellipse cx="26" cy="37" rx="6" ry="7" fill="#eab3a6"/>' +
+            '<ellipse cx="94" cy="36" rx="11" ry="12" fill="#73482d"/>' +
+            '<ellipse cx="94" cy="37" rx="6" ry="7" fill="#eab3a6"/>' +
+            '<path d="M22 108 C22 46, 34 22, 60 22 C86 22, 98 46, 98 108 Z" fill="' + bodyColor + '" stroke="#54331e" stroke-width="3"/>' +
+            '<ellipse cx="60" cy="86" rx="22" ry="22" fill="' + bellyColor + '"/>' +
+            '<ellipse cx="60" cy="63" rx="18" ry="13" fill="#f7e7d3"/>';
+
+          if (isWhacked) {
+            markup +=
+              '<path d="M38 45 L48 53 M48 45 L38 53" stroke="#2b2118" stroke-width="3.5" stroke-linecap="round"/>' +
+              '<path d="M72 45 L82 53 M82 45 L72 53" stroke="#2b2118" stroke-width="3.5" stroke-linecap="round"/>' +
+              '<circle cx="60" cy="69" r="5" fill="#7f1d1d"/>';
+          } else {
+            markup +=
+              '<circle cx="43" cy="48" r="5.2" fill="#2b2118"/>' +
+              '<circle cx="41.5" cy="46.2" r="1.8" fill="#ffffff"/>' +
+              '<circle cx="77" cy="48" r="5.2" fill="#2b2118"/>' +
+              '<circle cx="75.5" cy="46.2" r="1.8" fill="#ffffff"/>' +
+              '<ellipse cx="34" cy="57" rx="6" ry="3.5" fill="#f4978e" opacity="0.75"/>' +
+              '<ellipse cx="86" cy="57" rx="6" ry="3.5" fill="#f4978e" opacity="0.75"/>' +
+              '<path d="M55 66 Q60 71 65 66" stroke="#4a2c18" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
+          }
+
+          markup +=
+            '<ellipse cx="60" cy="59" rx="6.5" ry="4.5" fill="#ef6f82"/>' +
+            '<path d="M27 59 L40 61 M26 65 L40 65 M93 59 L80 61 M94 65 L80 65" stroke="#54331e" stroke-width="2" stroke-linecap="round"/>' +
+            '<ellipse cx="32" cy="96" rx="9" ry="6" fill="#73482d" stroke="#54331e" stroke-width="2.2"/>' +
+            '<ellipse cx="88" cy="96" rx="9" ry="6" fill="#73482d" stroke="#54331e" stroke-width="2.2"/>';
+
+          svg.innerHTML = markup;
+          return svg;
+        }
+
+        function createHitStarsSvg() {
+          var svgNS = 'http://www.w3.org/2000/svg';
+          var svg = document.createElementNS(svgNS, 'svg');
+          svg.setAttribute('viewBox', '0 0 80 48');
+          svg.setAttribute('class', 'hit-stars');
+          svg.setAttribute('aria-hidden', 'true');
+          svg.innerHTML =
+            '<polygon points="18,6 21,14 29,14 23,19 25,27 18,22 11,27 13,19 7,14 15,14" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>' +
+            '<polygon points="62,8 64,14 70,14 65,18 67,24 62,20 57,24 59,18 54,14 60,14" fill="#fde047" stroke="#b45309" stroke-width="1.5"/>' +
+            '<circle cx="40" cy="10" r="3.5" fill="#ffffff"/>';
+          return svg;
+        }
+
+        function buildBoard() {
+          boardGrid.innerHTML = '';
+          holeRefs = [];
+
+          for (var i = 0; i < HOLE_COUNT; i++) {
+            (function (index) {
+              var btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'hole-btn is-disabled';
+              btn.setAttribute('aria-label', (index + 1) + '번 구멍');
+
+              var stage = document.createElement('div');
+              stage.className = 'hole-stage';
+
+              var clip = document.createElement('div');
+              clip.className = 'mole-clip';
+
+              var normalMole = createMoleSvg(false);
+              var whackedMole = createMoleSvg(true);
+              whackedMole.style.display = 'none';
+
+              clip.appendChild(normalMole);
+              clip.appendChild(whackedMole);
+
+              var pit = document.createElement('div');
+              pit.className = 'hole-pit';
+
+              var lip = document.createElement('div');
+              lip.className = 'hole-lip';
+
+              stage.appendChild(clip);
+              stage.appendChild(pit);
+              stage.appendChild(lip);
+              btn.appendChild(stage);
+
+              btn.addEventListener('click', function () {
+                handleHoleClick(index);
+              });
+
+              boardGrid.appendChild(btn);
+              holeRefs.push({
+                btn: btn,
+                stage: stage,
+                normalMole: normalMole,
+                whackedMole: whackedMole,
+                isWhacking: false
+              });
+            })(i);
+          }
+        }
+
+        function renderHud() {
+          timeDisplay.textContent = state.timeLeft + '초';
+          timeDisplay.classList.toggle('is-urgent', state.status === 'PLAYING' && state.timeLeft <= 5);
+          scoreDisplay.textContent = String(state.score);
+          highScoreDisplay.textContent = String(state.highScore);
+        }
+
+        function renderRankings() {
+          rankingList.innerHTML = '';
+          if (state.rankings.length === 0) {
+            var empty = document.createElement('li');
+            empty.className = 'ranking-empty';
+            empty.textContent = '아직 등록된 기록이 없습니다. 첫 번째 기록에 도전해 보세요.';
+            rankingList.appendChild(empty);
+            return;
+          }
+
+          state.rankings.forEach(function (entry, idx) {
+            var li = document.createElement('li');
+            li.className = 'ranking-item';
+
+            var rankEl = document.createElement('span');
+            rankEl.className = 'rank-num' + (idx === 0 ? ' is-first' : '');
+            rankEl.textContent = (idx + 1) + '위';
+
+            var nameEl = document.createElement('span');
+            nameEl.className = 'rank-name';
+            nameEl.textContent = entry.nickname;
+
+            var scoreEl = document.createElement('span');
+            scoreEl.className = 'rank-score';
+            scoreEl.textContent = entry.score + '점';
+
+            li.appendChild(rankEl);
+            li.appendChild(nameEl);
+            li.appendChild(scoreEl);
+            rankingList.appendChild(li);
+          });
+        }
+
+        function renderControls() {
+          var isPlaying = state.status === 'PLAYING';
+          nicknameInput.disabled = isPlaying;
+          startBtn.disabled = isPlaying;
+          startBtn.textContent = state.status === 'GAME_OVER' ? '다시 하기' : '게임 시작';
+
+          holeRefs.forEach(function (ref) {
+            ref.btn.classList.toggle('is-disabled', !isPlaying);
+          });
+        }
+
+        function hideAllMoles() {
+          holeRefs.forEach(function (ref) {
+            ref.normalMole.classList.remove('is-up');
+            ref.normalMole.style.display = '';
+            ref.whackedMole.classList.remove('is-whacked');
+            ref.whackedMole.style.display = 'none';
+            ref.isWhacking = false;
+          });
+        }
+
+        function clearFloatingFeedback(stage) {
+          var oldFx = stage.querySelectorAll('.float-score, .hit-stars');
+          for (var i = 0; i < oldFx.length; i++) {
+            oldFx[i].remove();
+          }
+        }
+
+        function spawnFloatText(stage, text, isPlus) {
+          var el = document.createElement('span');
+          el.className = 'float-score ' + (isPlus ? 'is-plus' : 'is-minus');
+          el.textContent = text;
+          stage.appendChild(el);
+          setTimeout(function () {
+            if (el.parentNode) el.remove();
+          }, 540);
+        }
+
+        function spawnNextMole() {
+          if (state.status !== 'PLAYING') return;
+
+          if (state.activeHole !== null && !holeRefs[state.activeHole].isWhacking) {
+            holeRefs[state.activeHole].normalMole.classList.remove('is-up');
+          }
+
+          var candidates = [];
+          for (var i = 0; i < HOLE_COUNT; i++) {
+            if (i !== state.lastHole) {
+              candidates.push(i);
+            }
+          }
+          var nextHole = candidates[Math.floor(Math.random() * candidates.length)];
+
+          state.activeHole = nextHole;
+          state.lastHole = nextHole;
+          state.moleCaughtThisTurn = false;
+
+          var ref = holeRefs[nextHole];
+          ref.isWhacking = false;
+          ref.whackedMole.classList.remove('is-whacked');
+          ref.whackedMole.style.display = 'none';
+          ref.normalMole.style.display = '';
+          ref.normalMole.classList.remove('is-up');
+          void ref.normalMole.offsetWidth;
+          ref.normalMole.classList.add('is-up');
+        }
+
+        function handleHoleClick(index) {
+          if (state.status !== 'PLAYING') return;
+
+          var ref = holeRefs[index];
+
+          if (ref.isWhacking) {
+            return;
+          }
+
+          if (index === state.activeHole && !state.moleCaughtThisTurn) {
+            state.moleCaughtThisTurn = true;
+            state.activeHole = null;
+            state.score += 1;
+            renderHud();
+
+            ref.isWhacking = true;
+            ref.normalMole.classList.remove('is-up');
+            ref.normalMole.style.display = 'none';
+            ref.whackedMole.style.display = '';
+            ref.whackedMole.classList.remove('is-whacked');
+            void ref.whackedMole.offsetWidth;
+            ref.whackedMole.classList.add('is-whacked');
+
+            clearFloatingFeedback(ref.stage);
+            var stars = createHitStarsSvg();
+            ref.stage.appendChild(stars);
+            spawnFloatText(ref.stage, '+1', true);
+
+            if (state.holeFeedbackTimers[index]) {
+              clearTimeout(state.holeFeedbackTimers[index]);
+            }
+            state.holeFeedbackTimers[index] = setTimeout(function () {
+              ref.isWhacking = false;
+              ref.whackedMole.classList.remove('is-whacked');
+              ref.whackedMole.style.display = 'none';
+              ref.normalMole.style.display = '';
+              if (stars.parentNode) stars.remove();
+            }, 250);
+          } else {
+            state.score = Math.max(0, state.score - 1);
+            renderHud();
+
+            clearFloatingFeedback(ref.stage);
+            ref.stage.classList.remove('is-miss');
+            void ref.stage.offsetWidth;
+            ref.stage.classList.add('is-miss');
+            spawnFloatText(ref.stage, '-1', false);
+
+            if (state.holeFeedbackTimers[index]) {
+              clearTimeout(state.holeFeedbackTimers[index]);
+            }
+            state.holeFeedbackTimers[index] = setTimeout(function () {
+              ref.stage.classList.remove('is-miss');
+            }, 260);
+          }
+        }
+
+        function clearGameTimers() {
+          if (state.countdownTimerId !== null) {
+            clearInterval(state.countdownTimerId);
+            state.countdownTimerId = null;
+          }
+          if (state.spawnTimerId !== null) {
+            clearInterval(state.spawnTimerId);
+            state.spawnTimerId = null;
+          }
+          Object.keys(state.holeFeedbackTimers).forEach(function (key) {
+            clearTimeout(state.holeFeedbackTimers[key]);
+            delete state.holeFeedbackTimers[key];
+          });
+        }
+
+        function finishGame() {
+          if (state.status !== 'PLAYING') return;
+
+          clearGameTimers();
+          state.status = 'GAME_OVER';
+          state.activeHole = null;
+          state.moleCaughtThisTurn = false;
+          hideAllMoles();
+
+          var finalScore = state.score;
+          var nickname = nicknameInput.value.trim();
+
+          // Rule: update highScore ONLY when score > highScore
+          var isNewHighScore = finalScore > state.highScore;
+          if (isNewHighScore) {
+            state.highScore = finalScore;
+            saveHighScore(finalScore);
+          }
+
+          // Rule: sort descending by score and keep top 3 only (delete 4th and below)
+          var nextRankings = sortAndTrimRankings(
+            state.rankings.concat([
+              {
+                id: Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                nickname: nickname,
+                score: finalScore,
+                achievedAt: Date.now()
+              }
+            ])
+          );
+          state.rankings = nextRankings;
+          saveRankings(nextRankings);
+
+          resultHeading.textContent = nickname + '님의 최종 결과';
+          resultDetail.textContent = '이번 판 점수 ' + finalScore + '점 · 최고점수 ' + state.highScore + '점';
+          resultNewBest.hidden = !isNewHighScore;
+          resultBox.hidden = false;
+
+          renderHud();
+          renderRankings();
+          renderControls();
+        }
+
+        function startGame() {
+          if (state.status === 'PLAYING') return;
+
+          var nickname = nicknameInput.value.trim();
+          if (!nickname) {
+            nicknameError.textContent = '닉네임을 입력해 주세요.';
+            nicknameInput.focus();
+            return;
+          }
+
+          nicknameError.textContent = '';
+          nicknameInput.value = nickname;
+          saveLastNickname(nickname);
+
+          clearGameTimers();
+          hideAllMoles();
+
+          state.status = 'PLAYING';
+          state.score = 0;
+          state.timeLeft = GAME_DURATION;
+          state.activeHole = null;
+          state.lastHole = null;
+          state.moleCaughtThisTurn = false;
+          resultBox.hidden = true;
+
+          renderHud();
+          renderControls();
+
+          // First mole appears immediately, then every 0.8 seconds
+          spawnNextMole();
+          state.spawnTimerId = setInterval(spawnNextMole, SPAWN_INTERVAL_MS);
+
+          state.countdownTimerId = setInterval(function () {
+            state.timeLeft -= 1;
+            if (state.timeLeft <= 0) {
+              state.timeLeft = 0;
+              renderHud();
+              finishGame();
+            } else {
+              renderHud();
+            }
+          }, 1000);
+        }
+
+        startBtn.addEventListener('click', startGame);
+
+        nicknameInput.addEventListener('input', function () {
+          if (nicknameError.textContent && nicknameInput.value.trim()) {
+            nicknameError.textContent = '';
+          }
+        });
+
+        nicknameInput.addEventListener('keydown', function (event) {
+          if (event.key === 'Enter') {
+            startGame();
+          }
+        });
+
+        window.addEventListener('beforeunload', clearGameTimers);
+
+        // Initialize state from browser localStorage
+        state.highScore = loadHighScore();
+        state.rankings = loadRankings();
+        var savedNickname = loadLastNickname();
+        if (savedNickname) {
+          nicknameInput.value = savedNickname;
+        }
+
+        buildBoard();
+        renderHud();
+        renderRankings();
+        renderControls();
+      })();
+    </script>
+  </body>
+</html>

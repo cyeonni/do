@@ -1,0 +1,6 @@
+{
+  "name": "풀밭 농장 두더지 잡기",
+  "description": "닉네임만으로 즐기는 30초 두더지 잡기 아케이드 게임. 최고점수와 Top 3 랭킹이 브라우저에 저장됩니다.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
